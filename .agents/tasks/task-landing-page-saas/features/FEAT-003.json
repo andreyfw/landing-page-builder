@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "AI Content Extraction system - the rule-based text parser that extracts product information from user input (pasted text, uploaded files, or pasted HTML). Implements the full AI generation flow: input screen with 3 options (paste text, upload file, paste HTML), processing/analysis screen, and review screen where user can edit extracted data before generating the page.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create src/client/services/ai-extractor.ts - the core extraction engine. This is a rule-based parser (no external AI API) that uses regex patterns and heuristics to extract: productName, headline, subheadline, description, benefits, painPoints, bonuses, pricing (oldPrice, currentPrice for basic and premium plans), guarantee (days, description), faq (question/answer pairs), steps, deliveryText, CTA text, testimonials. It should handle Portuguese text patterns like 'De R$X por R$Y', 'voce vai receber', 'bonus', 'garantia de X dias', 'perguntas frequentes', etc. Each extracted field should have a confidence score (0-100). Fields not found should be marked as null with confidence 0.",
     "Create src/client/services/html-sanitizer.ts - sanitizes HTML input: removes all script tags, style tags, iframe tags, event handlers (onclick, onload, etc.), tracking pixels, external resources. Extracts only text content organized by semantic structure (headings, paragraphs, lists, links). Returns clean text for the AI extractor to process.",
@@ -28,5 +28,5 @@
     "Run 'unset NODE_OPTIONS && node --test tests/' and confirm extraction tests pass"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Test tsconfig (tsconfig.test.json) compiles tests into same directory structure (outDir='./', rootDir='./'). Generated .js files in src/ and tests/ are gitignored. Tests run with 'node --test tests/*.test.js' (glob pattern needed, not just 'tests/'). The 'type: module' cannot be added to package.json because server output is CommonJS - Node auto-reparses ESM test files with a warning which is acceptable. Router in app.ts now imports and delegates to the real ai-generate and ai-review page components. Test verification command: 'unset NODE_OPTIONS && tsc --project tsconfig.test.json && node --test tests/*.test.js'"
 }
