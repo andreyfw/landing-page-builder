@@ -7,7 +7,7 @@ import * as crypto from 'crypto';
 // Landing Page Builder - Node.js HTTP Server
 // ============================================================
 
-const PORT = 3000;
+const PORT = parseInt(process.env.PORT || '3000', 10);
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const CLIENT_DIR = path.join(__dirname, 'client');

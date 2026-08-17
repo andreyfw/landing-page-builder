@@ -9,6 +9,10 @@
     "tests": "pass",
     "test_quality": "pass",
     "docker_build": "skipped",
-    "summary": "Both tsconfig.server.json and tsconfig.client.json compile cleanly with zero errors. All 23 tests pass (12 test suites covering price detection, guarantee, benefits, pain points, missing info, full sample text, bonuses, steps, FAQ, CTA, delivery text, premium plan). Server starts on port 3000, serves SPA shell, handles auth API (login/register), projects CRUD, and published page rendering at /p/:slug with full inline CSS/JS. Published pages include SEO meta tags, FAQ accordion, carousel with touch support, CTA actions, and upgrade modal - all in inline vanilla JS under 4KB."
+    "summary": "Both tsconfig.server.json and tsconfig.client.json compile cleanly with zero errors. All 23 tests pass (12 test suites). Server starts on port 3000, handles auth (with scrypt password hashing), projects CRUD, and published pages at /p/:slug. Published pages are standalone with inlined CSS/JS, SEO meta tags, and XSS protection. Semantic review v2 approved after 8 issues from v1 were fixed (undo/redo logic, password security, auto-save loop, keyboard leak, XSS escaping, URL sanitization, sectionMap completeness)."
+  },
+  "reviews": {
+    "v1": "2026-08-17-205300-review.md - NEEDS_CHANGES (8 issues)",
+    "v2": "2026-08-17-205500-review.md - APPROVED"
   }
 }
