@@ -1,0 +1,13 @@
+{
+  "name": "landing-page-builder",
+  "version": "1.0.0",
+  "description": "Landing Page Builder Micro SaaS",
+  "private": true,
+  "scripts": {
+    "build": "bash build.sh",
+    "build:server": "tsc --project tsconfig.server.json",
+    "build:client": "tsc --project tsconfig.client.json",
+    "start": "node dist/server.js",
+    "dev": "bash build.sh && node dist/server.js"
+  }
+}

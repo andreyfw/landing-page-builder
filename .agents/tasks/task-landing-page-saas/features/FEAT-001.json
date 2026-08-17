@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Project scaffolding, build system, Node.js server, SPA shell, router, and CSS framework. This creates the entire foundational architecture including the HTTP server that serves the SPA and handles API routes for data persistence, the client-side router for navigation, the state management system, the base HTML shell, and all CSS styles (since no CDN is available, all styles must be self-contained).",
+  "status": "in_progress",
+  "steps": [
+    "Create tsconfig.json with strict mode, ES2022 target, module NodeNext for server files, and a separate client tsconfig that outputs ES modules for the browser",
+    "Create public/index.html as the SPA shell - includes a mount point div, loads compiled JS as ES module, includes all CSS inline or via link to public/styles.css",
+    "Create public/styles.css with a complete utility-first CSS system (flexbox utilities, grid, spacing, typography, colors, responsive breakpoints, transitions, shadows, borders, etc.) plus all component-specific styles for the landing page builder UI. This replaces Tailwind CSS entirely. Include styles for: dashboard cards, editor panels (left sidebar, center preview, right properties), mobile preview frame, buttons, inputs, modals, tooltips, drag handles, accordion, carousel, image placeholders, progress bars, badges, and the published landing page template itself.",
+    "Create src/shared/types.ts with all TypeScript interfaces: User, Project, ProjectContent (the full JSON structure with all sections - hero, bonuses, benefits, pain, pricing, guarantee, testimonials, steps, faq, footer, upgradeModal, carousel, images, seo, etc.), Section types, ImageConfig (with recommended proportions), EditorState, HistoryEntry, etc.",
+    "Create src/server.ts - a Node.js HTTP server using built-in 'http', 'fs', 'path' modules. It should: serve static files from public/ and dist/client/, handle API routes (GET/POST/PUT/DELETE) for /api/projects, /api/auth, /api/publish. Store project data as JSON files in a data/ directory. Implement mock auth (accept any email/password, return a token). Handle image uploads as base64 stored in project JSON. For published pages, serve them at /p/:slug route.",
+    "Create src/client/app.ts - the main SPA entry point. Implements a hash-based router (#/login, #/dashboard, #/new-project, #/ai-generate/:id, #/ai-review/:id, #/editor/:id, #/preview/:id, #/published/:slug). Mounts page components based on route. Handles navigation events.",
+    "Create src/client/store.ts - centralized state management with publish/subscribe pattern. Holds: currentUser, projects list, currentProject (with full ProjectContent), editorState (selectedSection, selectedElement), history (undo/redo stack), ui state (saving indicator, preview width). Methods: setState, getState, subscribe, dispatch actions.",
+    "Create src/client/services/auth.ts - mock auth service. Methods: login(email, password), register(email, password, name), logout(), getCurrentUser(). Uses localStorage for session token persistence. Returns User objects. Any email/password combination works (mock).",
+    "Create src/client/services/storage.ts - data persistence layer. Methods: saveProject, loadProject, listProjects, deleteProject, duplicateProject, publishProject. Uses fetch() to call the server API routes. Falls back to localStorage if server is unavailable.",
+    "Create a build script (build.sh) that: runs tsc for server code, runs tsc for client code (outputting ES modules), copies public/ to dist/public/. Create a dev.sh script that compiles and starts the server.",
+    "Create package.json with scripts for build and dev (using tsc directly, no npm dependencies needed)"
+  ],
+  "acceptance_criteria": [
+    "Running 'unset NODE_OPTIONS && tsc --project tsconfig.server.json' compiles server TypeScript without errors",
+    "Running 'unset NODE_OPTIONS && tsc --project tsconfig.client.json' compiles client TypeScript without errors",
+    "Running 'unset NODE_OPTIONS && node dist/server.js' starts the HTTP server on port 3000",
+    "Accessing http://localhost:3000 serves the SPA shell HTML",
+    "The router correctly handles hash-based navigation between routes",
+    "The state store correctly manages subscriptions and notifies listeners on changes",
+    "API routes respond correctly (GET /api/projects returns empty array, POST /api/auth/login returns token)"
+  ],
+  "verification": [
+    "Run 'unset NODE_OPTIONS && tsc --project tsconfig.server.json && tsc --project tsconfig.client.json' and confirm zero errors",
+    "Run 'unset NODE_OPTIONS && node dist/server.js &' then 'curl http://localhost:3000' and confirm HTML is returned",
+    "Run 'curl -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"test@test.com\\\",\\\"password\\\":\\\"123\\\"}\"' and confirm a token is returned"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

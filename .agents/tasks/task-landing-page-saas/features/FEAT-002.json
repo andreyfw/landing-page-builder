@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Authentication UI (login, register, password recovery), Dashboard with project management (list, create, duplicate, delete), and New Project creation flow with manual/AI options. This implements the first screens the user interacts with after opening the app.",
+  "status": "pending",
+  "steps": [
+    "Create src/client/pages/login.ts - Login page component with email/password form, 'Entrar' button, link to register, link to forgot password. On submit calls auth service, on success navigates to #/dashboard. Show error messages on failure. Clean, centered card layout.",
+    "Create src/client/pages/register.ts - Registration page with name, email, password fields. On submit calls auth.register(), navigates to dashboard. Link back to login.",
+    "Create src/client/pages/forgot-password.ts - Simple form with email field, 'Enviar link de recuperacao' button. Shows success message (mock - no actual email sent).",
+    "Create src/client/pages/dashboard.ts - Dashboard page showing: header with user name and logout button, '+ Criar nova pagina' button (prominent), grid/list of existing projects. Each project card shows: name, thumbnail (placeholder or first screenshot), status (rascunho/publicado), last edited time (relative - 'ha 2 horas', 'ontem'), and action buttons (Editar, Visualizar, Duplicar, Excluir, Publicar). Empty state when no projects exist with encouraging message. Clicking 'Editar' navigates to #/editor/:id. Clicking '+ Criar nova pagina' navigates to #/new-project.",
+    "Create src/client/pages/new-project.ts - New project creation page showing two options as large cards: Option 1 'Criar manualmente' (secondary style), Option 2 'Gerar com Inteligencia Artificial' (primary/highlighted style with badge 'Mais rapido'). Option 1 creates a blank project with empty template and navigates to #/editor/:id. Option 2 navigates to #/ai-generate/:id (creating project first with blank content).",
+    "Add relative time formatting utility (e.g., 'ha 2 horas', 'ontem', 'ha 3 dias') in src/client/utils/time.ts",
+    "Add confirmation dialog utility for destructive actions (delete project) in src/client/utils/dialog.ts",
+    "Wire up navigation guards - if not logged in, redirect to #/login. If logged in and on login page, redirect to #/dashboard."
+  ],
+  "acceptance_criteria": [
+    "Login page renders with email/password fields and submitting with any credentials navigates to dashboard",
+    "Register page creates a new user and navigates to dashboard",
+    "Dashboard shows list of user projects (empty state if none)",
+    "Clicking '+ Criar nova pagina' shows the two creation options",
+    "Choosing 'Criar manualmente' creates a project and opens the editor",
+    "Choosing 'Gerar com IA' creates a project and navigates to AI generation flow",
+    "Duplicate creates a copy with ' - Copia' suffix",
+    "Delete shows confirmation then removes the project",
+    "Navigation guards redirect unauthenticated users to login"
+  ],
+  "verification": [
+    "Compile with tsc (both server and client) with zero errors",
+    "Start server and manually test the login -> dashboard -> new project flow via curl or by visiting in browser",
+    "Verify API calls work: POST /api/projects creates a project, GET /api/projects lists them, DELETE /api/projects/:id removes one"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

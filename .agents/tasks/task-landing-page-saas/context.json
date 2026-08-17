@@ -1,0 +1,29 @@
+{
+  "project_type": "Self-contained Vanilla TypeScript SPA with Node.js server - Landing Page Builder Micro SaaS",
+  "language": "TypeScript",
+  "build_system": "TypeScript compiler (tsc) globally installed v7.0.2, no bundler available, no npm packages installable",
+  "test_framework": "Node.js built-in test runner (node --test) - no external test frameworks available",
+  "build_command": "unset NODE_OPTIONS && tsc --project tsconfig.json",
+  "test_command": "unset NODE_OPTIONS && node --test tests/",
+  "verification_instructions": "1. Run tsc to compile TypeScript. 2. Start the server with 'node dist/server.js'. 3. Verify the app loads in browser. 4. Run node --test for unit tests.",
+  "snapshot_or_generated_files": "dist/ directory contains compiled JS from src/ TypeScript files",
+  "setup_instructions": "No setup needed - uses only globally available Node.js and TypeScript. Run 'unset NODE_OPTIONS && tsc' to compile.",
+  "environment_constraints": "INTEGRATIONS_ONLY network - NO npm install, NO CDN access, NO external APIs. All code must be self-contained. Must use Node.js built-in modules only for server. All frontend code is vanilla TypeScript/JS with no framework dependencies. Images stored as base64 in localStorage. Data persisted in localStorage/JSON files.",
+  "contribution_requirements": "Greenfield project - no existing contribution guidelines",
+  "key_patterns": "Single Page Application architecture. Router handles client-side navigation. Components are TypeScript classes that render to DOM. State management via a central store with pub/sub pattern. Data model (content JSON) separate from rendering (template components). Server uses Node.js http module to serve static files and handle API routes for persistence.",
+  "relevant_files": [
+    "src/server.ts - Node.js HTTP server with API routes",
+    "src/client/app.ts - Main SPA entry point and router",
+    "src/client/store.ts - Central state management",
+    "src/client/components/ - UI components",
+    "src/client/pages/ - Page-level views (dashboard, editor, etc.)",
+    "src/client/services/ai-extractor.ts - Rule-based text parser",
+    "src/client/services/storage.ts - localStorage persistence layer",
+    "src/client/services/auth.ts - Mock authentication",
+    "src/shared/types.ts - Shared type definitions and data models",
+    "public/index.html - SPA shell HTML",
+    "public/styles.css - All CSS styles (no CDN)",
+    "tsconfig.json - TypeScript configuration"
+  ],
+  "directory_structure": "src/server.ts (Node.js server), src/client/ (frontend SPA code), src/shared/ (shared types), public/ (static HTML/CSS), dist/ (compiled output), tests/ (test files), data/ (JSON file storage for projects)"
+}

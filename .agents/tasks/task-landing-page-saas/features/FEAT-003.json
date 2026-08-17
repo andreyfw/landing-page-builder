@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "AI Content Extraction system - the rule-based text parser that extracts product information from user input (pasted text, uploaded files, or pasted HTML). Implements the full AI generation flow: input screen with 3 options (paste text, upload file, paste HTML), processing/analysis screen, and review screen where user can edit extracted data before generating the page.",
+  "status": "pending",
+  "steps": [
+    "Create src/client/services/ai-extractor.ts - the core extraction engine. This is a rule-based parser (no external AI API) that uses regex patterns and heuristics to extract: productName, headline, subheadline, description, benefits, painPoints, bonuses, pricing (oldPrice, currentPrice for basic and premium plans), guarantee (days, description), faq (question/answer pairs), steps, deliveryText, CTA text, testimonials. It should handle Portuguese text patterns like 'De R$X por R$Y', 'voce vai receber', 'bonus', 'garantia de X dias', 'perguntas frequentes', etc. Each extracted field should have a confidence score (0-100). Fields not found should be marked as null with confidence 0.",
+    "Create src/client/services/html-sanitizer.ts - sanitizes HTML input: removes all script tags, style tags, iframe tags, event handlers (onclick, onload, etc.), tracking pixels, external resources. Extracts only text content organized by semantic structure (headings, paragraphs, lists, links). Returns clean text for the AI extractor to process.",
+    "Create src/client/services/file-reader.ts - handles file uploads (PDF text extraction via basic parsing, DOCX as XML parsing of word/document.xml, TXT/MD/HTML direct read). For PDF: extract text by finding text streams between BT/ET markers or readable ASCII content. For DOCX: read as zip, find document.xml, extract paragraph text. Returns plain text for extraction.",
+    "Create src/client/pages/ai-generate.ts - the AI generation input page with 3 tabs/options: (A) 'Colar Texto' - large textarea with placeholder 'Cole aqui todas as informacoes que voce possui sobre seu produto, oferta, bonus, preco, publico, beneficios etc.', (B) 'Upload de Arquivo' - file input accepting .pdf,.docx,.txt,.md,.html with drag-and-drop zone, (C) 'Colar HTML' - textarea for HTML with label 'Importar conteudo de uma pagina existente'. Each tab has a 'Analisar' submit button. On submit: shows loading state 'Analisando seu material...' with progress animation, calls extractor, navigates to review page.",
+    "Create src/client/pages/ai-review.ts - review page showing all extracted fields in editable form. Each field shows: label, input/textarea with extracted value (or 'Informacao pendente' placeholder if not found), confidence indicator (green checkmark if high confidence >80%, yellow warning if 50-80%, red alert if <50% or missing). Summary at top: 'Encontramos X de Y informacoes. Ainda precisamos de: [list]'. Fields: productName, headline, subheadline, deliveryText, primaryCTA, productDescription, benefits (list editor), painPoints (list editor), bonuses (list with name/description/price), basicPlan (price, oldPrice, features), premiumPlan (price, oldPrice, features), guarantee (days, text), faq (list of question/answer), steps (list of title/description). Bottom button: 'GERAR MINHA PAGINA' - takes all reviewed data, populates the project content JSON, navigates to #/editor/:id.",
+    "Implement Portuguese-aware regex patterns in the extractor for: price detection (R$, reais, por apenas, de/por pattern), guarantee detection (garantia, dias, devolucao), bonus detection (bonus, gratis, gratuitamente, brinde), FAQ detection (pergunta, duvida, question patterns), benefit detection (beneficio, vantagem, voce vai, aprenda), pain point detection (problema, dificuldade, cansado de, chega de), headline detection (first strong/prominent text, h1 patterns), step detection (passo, etapa, como funciona, numbered lists)"
+  ],
+  "acceptance_criteria": [
+    "Pasting text like 'Tenho um ebook com 80 atividades para criancas, custa R$19,90, de R$97 por R$19,90, com 3 bonus, garantia de 7 dias' correctly extracts: productName, prices (oldPrice=97, currentPrice=19.90), bonus count, guarantee days",
+    "Uploading a .txt file extracts content the same as pasting text",
+    "Pasting HTML removes all scripts, iframes, tracking pixels and extracts only text content",
+    "The review page shows all extracted fields with editable inputs",
+    "Fields not found show 'Informacao pendente' and are marked with warning indicator",
+    "Confidence scores are computed and displayed (high/medium/low)",
+    "Summary shows count of found vs total fields",
+    "Clicking 'GERAR MINHA PAGINA' populates project content and navigates to editor",
+    "The extractor does NOT invent data - missing info stays empty/null"
+  ],
+  "verification": [
+    "Compile with tsc with zero errors",
+    "Write a test in tests/ai-extractor.test.ts that verifies extraction of sample Portuguese product text (price patterns, guarantee, benefits)",
+    "Run 'unset NODE_OPTIONS && node --test tests/' and confirm extraction tests pass"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
