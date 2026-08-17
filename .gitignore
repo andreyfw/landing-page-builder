@@ -1,5 +1,8 @@
 dist/
+dist-tests/
 data/
 node_modules/
 *.js.map
 .DS_Store
+src/**/*.js
+tests/*.js

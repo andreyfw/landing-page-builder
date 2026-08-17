@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2022"],
+    "outDir": "./",
+    "rootDir": "./",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": false,
+    "sourceMap": false,
+    "moduleResolution": "bundler",
+    "types": []
+  },
+  "include": ["tests/**/*.ts", "src/client/services/ai-extractor.ts", "src/shared/**/*.ts"],
+  "exclude": []
+}

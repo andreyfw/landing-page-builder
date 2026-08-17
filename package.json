@@ -7,6 +7,8 @@
     "build": "bash build.sh",
     "build:server": "tsc --project tsconfig.server.json",
     "build:client": "tsc --project tsconfig.client.json",
+    "build:test": "tsc --project tsconfig.test.json",
+    "test": "tsc --project tsconfig.test.json && node --test 'tests/*.test.js'",
     "start": "node dist/server.js",
     "dev": "bash build.sh && node dist/server.js"
   }

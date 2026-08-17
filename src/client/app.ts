@@ -9,6 +9,8 @@ import { renderRegisterPage } from './pages/register.js';
 import { renderForgotPasswordPage } from './pages/forgot-password.js';
 import { renderDashboardPage } from './pages/dashboard.js';
 import { renderNewProjectPage } from './pages/new-project.js';
+import { renderAiGeneratePage as renderAiGeneratePageComponent } from './pages/ai-generate.js';
+import { renderAiReviewPage as renderAiReviewPageComponent } from './pages/ai-review.js';
 
 // --- Route definitions ---
 
@@ -152,42 +154,14 @@ function mountPage(renderer: (container: HTMLElement) => void): void {
 
 function renderAiGeneratePage(id: string): void {
   const app = getApp();
-  app.innerHTML = `
-    <div class="page-ai-generate p-6">
-      <header class="mb-6">
-        <a href="#/dashboard" class="link text-sm">&larr; Voltar ao Dashboard</a>
-        <h1 class="text-2xl font-bold mt-2">Gerar Conteudo com IA</h1>
-        <p class="text-muted mt-1">Cole a descricao do seu produto ou texto de vendas para gerar secoes automaticamente.</p>
-      </header>
-      <div class="max-w-2xl">
-        <textarea id="ai-input" class="input w-full" rows="10" placeholder="Cole aqui a descricao do seu produto, texto de vendas ou qualquer conteudo..."></textarea>
-        <div class="flex gap-3 mt-4">
-          <button id="btn-generate" class="btn btn-primary">Gerar Secoes</button>
-          <a href="#/editor/${escapeHtml(id)}" class="btn btn-ghost">Ir para o Editor</a>
-        </div>
-      </div>
-      <div id="ai-output" class="mt-6 hidden"></div>
-    </div>
-  `;
+  app.innerHTML = '';
+  renderAiGeneratePageComponent(app, id);
 }
 
 function renderAiReviewPage(id: string): void {
   const app = getApp();
-  app.innerHTML = `
-    <div class="page-ai-review p-6">
-      <header class="mb-6">
-        <a href="#/ai-generate/${escapeHtml(id)}" class="link text-sm">&larr; Voltar</a>
-        <h1 class="text-2xl font-bold mt-2">Revisar Conteudo Gerado</h1>
-        <p class="text-muted mt-1">Revise e edite o conteudo extraido antes de ir ao editor.</p>
-      </header>
-      <div id="review-sections" class="max-w-3xl">
-        <p class="text-muted">Nenhum conteudo gerado ainda.</p>
-      </div>
-      <div class="flex gap-3 mt-6">
-        <a href="#/editor/${escapeHtml(id)}" class="btn btn-primary">Continuar para o Editor</a>
-      </div>
-    </div>
-  `;
+  app.innerHTML = '';
+  renderAiReviewPageComponent(app, id);
 }
 
 function renderEditorPage(id: string): void {
