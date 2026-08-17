@@ -5,7 +5,7 @@
 
 import { loadProject, saveProject } from '../services/storage.js';
 import type { ExtractionResult, BonusItemExtraction, FaqItemExtraction, StepItemExtraction } from '../services/ai-extractor.js';
-import type { Project, ProjectContent, Section, BenefitItem, PainPoint, BonusItem, FaqItem, StepItem, PricingTier } from '../../shared/types.js';
+import type { Project, ProjectContent, Section, BenefitItem, PainPoint, BonusItem, FaqItem, StepItem, PricingTier, HeroSection } from '../../shared/types.js';
 
 function escapeHtml(str: string): string {
   const div = document.createElement('div');
@@ -750,9 +750,14 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
   bonusTitles.forEach((input, idx) => {
     if (input.value.trim()) {
       bonuses.push({
+        id: crypto.randomUUID(),
+        image: null,
+        badge: '',
+        name: '',
         title: input.value.trim(),
         description: bonusDescs[idx]?.value?.trim() || '',
-        value: bonusValues[idx]?.value?.trim() || undefined,
+        oldPrice: bonusValues[idx]?.value?.trim() || '',
+        currentPrice: 'Gratis',
       });
     }
   });
@@ -764,6 +769,7 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
   faqQuestions.forEach((input, idx) => {
     if (input.value.trim()) {
       faqs.push({
+        id: crypto.randomUUID(),
         question: input.value.trim(),
         answer: faqAnswers[idx]?.value?.trim() || '',
       });
@@ -777,6 +783,7 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
   stepTitles.forEach((input, idx) => {
     if (input.value.trim()) {
       steps.push({
+        id: crypto.randomUUID(),
         number: idx + 1,
         title: input.value.trim(),
         description: stepDescs[idx]?.value?.trim() || '',
@@ -801,10 +808,17 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
   const sections: Section[] = [];
 
   // Hero section
-  const heroSection = {
+  const heroSection: HeroSection = {
     type: 'hero' as const,
+    productBadge: '',
     headline: headline || productName || 'Sua Headline Aqui',
     subheadline: subheadline || description || '',
+    deliveryText: deliveryText || '',
+    cta: {
+      text: primaryCTA || 'Quero comecar agora',
+      url: '#comprar',
+      actionType: 'open-checkout',
+    },
     ctaText: primaryCTA || 'Quero comecar agora',
     ctaUrl: '#comprar',
   };
@@ -812,21 +826,24 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
 
   // Benefits section
   if (benefits.length > 0) {
-    const benefitItems: BenefitItem[] = benefits.map(b => ({ title: b, description: '' }));
+    const benefitItems: BenefitItem[] = benefits.map(b => ({ id: crypto.randomUUID(), title: b, description: '' }));
     sections.push({
       type: 'benefits' as const,
-      title: 'Beneficios',
+      headline: 'Beneficios',
       items: benefitItems,
+      visible: true,
     });
   }
 
   // Pain section
   if (painPoints.length > 0) {
-    const painItems: PainPoint[] = painPoints.map(p => ({ title: p, description: '' }));
+    const painItems: PainPoint[] = painPoints.map(p => ({ id: crypto.randomUUID(), title: p, description: '' }));
     sections.push({
       type: 'pain' as const,
-      title: 'Voce se identifica?',
+      painHeadline: 'Voce se identifica?',
+      painSubheadline: '',
       items: painItems,
+      visible: true,
     });
   }
 
@@ -836,6 +853,7 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
       type: 'bonuses' as const,
       title: 'Bonus Exclusivos',
       items: bonuses,
+      visible: true,
     });
   }
 
@@ -845,6 +863,7 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
       type: 'steps' as const,
       title: 'Como Funciona',
       items: steps,
+      visible: true,
     });
   }
 
@@ -875,6 +894,25 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
   if (tiers.length > 0) {
     sections.push({
       type: 'pricing' as const,
+      offerHeadline: 'Investimento',
+      currency: 'R$',
+      basicPlan: {
+        name: 'Basico',
+        oldPrice: '',
+        currentPrice: basicCurrentPrice || '0',
+        features: deliveryText ? [deliveryText] : [],
+        cta: { text: primaryCTA || 'Quero comecar', url: '#comprar', actionType: 'open-checkout' },
+        highlighted: false,
+      },
+      premiumPlan: {
+        name: 'Premium',
+        oldPrice: '',
+        currentPrice: premiumCurrentPrice || '0',
+        features: [],
+        cta: { text: primaryCTA || 'Quero o Premium', url: '#comprar', actionType: 'open-checkout' },
+        highlighted: true,
+      },
+      visible: true,
       title: 'Investimento',
       tiers,
     });
@@ -885,7 +923,9 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
     sections.push({
       type: 'guarantee' as const,
       title: 'Garantia',
+      days: guaranteeDays ? parseInt(guaranteeDays, 10) || 7 : 7,
       description: guaranteeText || `Garantia de ${guaranteeDays} dias`,
+      visible: true,
       duration: guaranteeDays ? `${guaranteeDays} dias` : undefined,
     });
   }
@@ -896,9 +936,13 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
       type: 'testimonials' as const,
       title: 'O que nossos clientes dizem',
       items: testimonials.map(t => ({
+        id: crypto.randomUUID(),
         name: t.name,
+        description: '',
         content: t.content,
+        stars: 5,
       })),
+      visible: true,
     });
   }
 
@@ -908,46 +952,50 @@ function buildProjectContent(container: HTMLElement, extraction: ExtractionResul
       type: 'faq' as const,
       title: 'Perguntas Frequentes',
       items: faqs,
+      visible: true,
     });
   }
 
   // Footer
   sections.push({
     type: 'footer' as const,
+    text: `${new Date().getFullYear()} - Todos os direitos reservados`,
     companyName: productName || 'Minha Empresa',
     links: [],
     copyright: `${new Date().getFullYear()} - Todos os direitos reservados`,
+    visible: true,
   });
 
   const content: ProjectContent = {
     hero: heroSection,
     sections,
+    sectionOrder: [],
   };
 
   // Add optional sections to top-level too
   if (benefits.length > 0) {
-    content.benefits = { type: 'benefits', title: 'Beneficios', items: benefits.map(b => ({ title: b, description: '' })) };
+    content.benefits = { type: 'benefits', headline: 'Beneficios', items: benefits.map(b => ({ id: crypto.randomUUID(), title: b, description: '' })), visible: true };
   }
   if (painPoints.length > 0) {
-    content.pain = { type: 'pain', title: 'Voce se identifica?', items: painPoints.map(p => ({ title: p, description: '' })) };
+    content.pain = { type: 'pain', painHeadline: 'Voce se identifica?', painSubheadline: '', items: painPoints.map(p => ({ id: crypto.randomUUID(), title: p, description: '' })), visible: true };
   }
   if (bonuses.length > 0) {
-    content.bonuses = { type: 'bonuses', title: 'Bonus Exclusivos', items: bonuses };
+    content.bonuses = { type: 'bonuses', title: 'Bonus Exclusivos', items: bonuses, visible: true };
   }
   if (steps.length > 0) {
-    content.steps = { type: 'steps', title: 'Como Funciona', items: steps };
+    content.steps = { type: 'steps', title: 'Como Funciona', items: steps, visible: true };
   }
   if (tiers.length > 0) {
-    content.pricing = { type: 'pricing', title: 'Investimento', tiers };
+    content.pricing = { type: 'pricing', offerHeadline: 'Investimento', currency: 'R$', basicPlan: { name: 'Basico', oldPrice: '', currentPrice: basicCurrentPrice || '0', features: deliveryText ? [deliveryText] : [], cta: { text: primaryCTA || 'Quero comecar', url: '#comprar', actionType: 'open-checkout' }, highlighted: false }, premiumPlan: { name: 'Premium', oldPrice: '', currentPrice: premiumCurrentPrice || '0', features: [], cta: { text: primaryCTA || 'Quero o Premium', url: '#comprar', actionType: 'open-checkout' }, highlighted: true }, visible: true, title: 'Investimento', tiers };
   }
   if (guaranteeText || guaranteeDays) {
-    content.guarantee = { type: 'guarantee', title: 'Garantia', description: guaranteeText || `Garantia de ${guaranteeDays} dias`, duration: guaranteeDays ? `${guaranteeDays} dias` : undefined };
+    content.guarantee = { type: 'guarantee', title: 'Garantia', days: guaranteeDays ? parseInt(guaranteeDays, 10) || 7 : 7, description: guaranteeText || `Garantia de ${guaranteeDays} dias`, visible: true, duration: guaranteeDays ? `${guaranteeDays} dias` : undefined };
   }
   if (testimonials.length > 0) {
-    content.testimonials = { type: 'testimonials', title: 'O que nossos clientes dizem', items: testimonials.map(t => ({ name: t.name, content: t.content })) };
+    content.testimonials = { type: 'testimonials', title: 'O que nossos clientes dizem', items: testimonials.map(t => ({ id: crypto.randomUUID(), name: t.name, description: '', content: t.content, stars: 5 })), visible: true };
   }
   if (faqs.length > 0) {
-    content.faq = { type: 'faq', title: 'Perguntas Frequentes', items: faqs };
+    content.faq = { type: 'faq', title: 'Perguntas Frequentes', items: faqs, visible: true };
   }
 
   return content;

@@ -28,20 +28,100 @@ export interface ImageConfig {
   aspectRatio?: string; // e.g. "16:9", "1:1"
 }
 
+// --- CTA Action Types ---
+
+export type CTAActionType = 'scroll-to-section' | 'open-checkout' | 'open-url' | 'open-modal' | 'scroll-to-offer';
+
+export interface CTAConfig {
+  text: string;
+  url: string;
+  actionType: CTAActionType;
+  targetSection?: string;
+}
+
+// --- Date Bar Config ---
+
+export type DateBarMode = 'auto' | 'manual' | 'hidden';
+
+export interface TopOfferBarConfig {
+  text: string;
+  dateMode: DateBarMode;
+  manualDate?: string; // DD/MM/AAAA format
+  visible: boolean;
+}
+
 // --- Section Types ---
 
 export interface HeroSection {
   type: 'hero';
+  productBadge: string;
   headline: string;
   subheadline: string;
-  ctaText: string;
-  ctaUrl: string;
+  deliveryText: string;
+  cta: CTAConfig;
+  alignment?: 'left' | 'center' | 'right';
   backgroundImage?: ImageConfig;
   heroImage?: ImageConfig;
-  alignment?: 'left' | 'center' | 'right';
+  // Legacy compat
+  ctaText?: string;
+  ctaUrl?: string;
+}
+
+export interface ProductMockupSection {
+  type: 'productMockup';
+  image: ImageConfig | null;
+  visible: boolean;
+}
+
+export interface ProductPreviewSection {
+  type: 'productPreview';
+  previewHeadline: string;
+  previewSubheadline: string;
+  visible: boolean;
+}
+
+export interface CarouselConfig {
+  autoplay: boolean;
+  loop: boolean;
+  speed: 'lenta' | 'normal' | 'rapida';
+  drag: boolean;
+  lightbox: boolean;
+}
+
+export interface CarouselItem {
+  image: ImageConfig;
+  caption?: string;
+}
+
+export interface CarouselSection {
+  type: 'carousel';
+  title?: string;
+  items: CarouselItem[];
+  config: CarouselConfig;
+  visible: boolean;
+}
+
+export interface BonusItem {
+  id: string;
+  image: ImageConfig | null;
+  badge: string;
+  name: string;
+  title: string;
+  description: string;
+  oldPrice: string;
+  currentPrice: string;
+}
+
+export interface BonusesSection {
+  type: 'bonuses';
+  title: string;
+  subtitle?: string;
+  items: BonusItem[];
+  visible: boolean;
 }
 
 export interface BenefitItem {
+  id: string;
   icon?: string;
   title: string;
   description: string;
@@ -50,12 +130,14 @@ export interface BenefitItem {
 
 export interface BenefitsSection {
   type: 'benefits';
-  title: string;
+  headline: string;
   subtitle?: string;
   items: BenefitItem[];
+  visible: boolean;
 }
 
 export interface PainPoint {
+  id: string;
   icon?: string;
   title: string;
   description: string;
@@ -63,23 +145,32 @@ export interface PainPoint {
 
 export interface PainSection {
   type: 'pain';
-  title: string;
-  subtitle?: string;
+  painHeadline: string;
+  painSubheadline: string;
   items: PainPoint[];
+  visible: boolean;
 }
 
-export interface BonusItem {
-  title: string;
-  description: string;
-  value?: string;
-  image?: ImageConfig;
+export interface PricingPlan {
+  name: string;
+  oldPrice: string;
+  currentPrice: string;
+  features: string[];
+  cta: CTAConfig;
+  highlighted: boolean;
 }
 
-export interface BonusesSection {
-  type: 'bonuses';
-  title: string;
+export interface PricingSection {
+  type: 'pricing';
+  offerHeadline: string;
   subtitle?: string;
-  items: BonusItem[];
+  currency: string;
+  basicPlan: PricingPlan;
+  premiumPlan: PricingPlan;
+  visible: boolean;
+  // Legacy compat
+  title?: string;
+  tiers?: PricingTier[];
 }
 
 export interface PricingTier {
@@ -92,27 +183,28 @@ export interface PricingTier {
   highlighted?: boolean;
 }
 
-export interface PricingSection {
-  type: 'pricing';
-  title: string;
-  subtitle?: string;
-  tiers: PricingTier[];
-}
-
 export interface GuaranteeSection {
   type: 'guarantee';
   title: string;
+  days: number;
   description: string;
-  duration?: string;
+  icon?: string;
   image?: ImageConfig;
+  visible: boolean;
+  // Legacy compat
+  duration?: string;
 }
 
 export interface Testimonial {
+  id: string;
   name: string;
+  description: string;
+  content: string;
+  stars: number;
+  avatar?: ImageConfig;
+  // Legacy compat
   role?: string;
   company?: string;
-  content: string;
-  avatar?: ImageConfig;
   rating?: number;
 }
 
@@ -121,9 +213,11 @@ export interface TestimonialsSection {
   title: string;
   subtitle?: string;
   items: Testimonial[];
+  visible: boolean;
 }
 
 export interface StepItem {
+  id: string;
   number?: number;
   title: string;
   description: string;
@@ -135,9 +229,11 @@ export interface StepsSection {
   title: string;
   subtitle?: string;
   items: StepItem[];
+  visible: boolean;
 }
 
 export interface FaqItem {
+  id: string;
   question: string;
   answer: string;
 }
@@ -147,37 +243,37 @@ export interface FaqSection {
   title: string;
   subtitle?: string;
   items: FaqItem[];
+  visible: boolean;
 }
 
 export interface FooterSection {
   type: 'footer';
-  companyName: string;
+  text: string;
   links: { label: string; url: string }[];
+  companyName?: string;
   copyright?: string;
   socialLinks?: { platform: string; url: string }[];
+  visible: boolean;
 }
 
 export interface UpgradeModalSection {
   type: 'upgradeModal';
+  enabled: boolean;
   title: string;
-  description: string;
-  ctaText: string;
-  ctaUrl: string;
-  countdown?: number; // seconds
-  image?: ImageConfig;
-}
-
-export interface CarouselItem {
-  image: ImageConfig;
-  caption?: string;
-}
-
-export interface CarouselSection {
-  type: 'carousel';
-  title?: string;
-  items: CarouselItem[];
-  autoplay?: boolean;
-  interval?: number; // ms
+  subheadline: string;
+  image: ImageConfig | null;
+  planName: string;
+  oldPrice: string;
+  currentPrice: string;
+  benefits: string[];
+  cta: CTAConfig;
+  refuseLinkText: string;
+  visible: boolean;
+  // Legacy compat
+  description?: string;
+  ctaText?: string;
+  ctaUrl?: string;
+  countdown?: number;
 }
 
 export interface ImagesSection {
@@ -190,8 +286,17 @@ export interface ImagesSection {
 export interface SeoConfig {
   title: string;
   description: string;
+  slug: string;
   keywords?: string[];
   ogImage?: ImageConfig;
+  socialImage?: ImageConfig | null;
+}
+
+// --- Section Visibility & Order ---
+
+export interface SectionOrder {
+  id: string;
+  visible: boolean;
 }
 
 // --- Union type of all sections ---
@@ -209,12 +314,18 @@ export type Section =
   | FooterSection
   | UpgradeModalSection
   | CarouselSection
-  | ImagesSection;
+  | ImagesSection
+  | ProductMockupSection
+  | ProductPreviewSection;
 
 // --- Project Content ---
 
 export interface ProjectContent {
+  topOfferBar?: TopOfferBarConfig;
   hero?: HeroSection;
+  productMockup?: ProductMockupSection;
+  productPreview?: ProductPreviewSection;
+  carousel?: CarouselSection;
   benefits?: BenefitsSection;
   pain?: PainSection;
   bonuses?: BonusesSection;
@@ -225,9 +336,9 @@ export interface ProjectContent {
   faq?: FaqSection;
   footer?: FooterSection;
   upgradeModal?: UpgradeModalSection;
-  carousel?: CarouselSection;
   images?: ImagesSection;
   seo?: SeoConfig;
+  sectionOrder: SectionOrder[];
   sections: Section[]; // ordered list for rendering
 }
 
@@ -251,7 +362,7 @@ export interface Project {
 export interface EditorState {
   selectedSection: string | null; // section type or index
   selectedElement: string | null; // element identifier within section
-  previewWidth: 'desktop' | 'tablet' | 'mobile';
+  previewWidth: number;
   isDragging: boolean;
   dragSource: string | null;
   dragTarget: string | null;

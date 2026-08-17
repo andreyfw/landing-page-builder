@@ -12,7 +12,7 @@ const MAX_HISTORY = 50;
 const initialEditorState: EditorState = {
   selectedSection: null,
   selectedElement: null,
-  previewWidth: 'desktop',
+  previewWidth: 390,
   isDragging: false,
   dragSource: null,
   dragTarget: null,

@@ -11,6 +11,7 @@ import { renderDashboardPage } from './pages/dashboard.js';
 import { renderNewProjectPage } from './pages/new-project.js';
 import { renderAiGeneratePage as renderAiGeneratePageComponent } from './pages/ai-generate.js';
 import { renderAiReviewPage as renderAiReviewPageComponent } from './pages/ai-review.js';
+import { renderEditorPage as renderEditorPageComponent } from './pages/editor.js';
 
 // --- Route definitions ---
 
@@ -166,85 +167,8 @@ function renderAiReviewPage(id: string): void {
 
 function renderEditorPage(id: string): void {
   const app = getApp();
-  app.innerHTML = `
-    <div class="page-editor editor-layout">
-      <header class="editor-toolbar flex items-center justify-between px-4 py-2 border-b">
-        <div class="flex items-center gap-3">
-          <a href="#/dashboard" class="btn btn-ghost btn-sm">&larr;</a>
-          <span id="editor-project-name" class="font-medium text-sm">Carregando...</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-undo" class="btn btn-ghost btn-sm" title="Desfazer">&#8630;</button>
-          <button id="btn-redo" class="btn btn-ghost btn-sm" title="Refazer">&#8631;</button>
-          <div class="preview-toggle flex gap-1">
-            <button class="btn btn-ghost btn-sm preview-btn active" data-width="desktop">Desktop</button>
-            <button class="btn btn-ghost btn-sm preview-btn" data-width="tablet">Tablet</button>
-            <button class="btn btn-ghost btn-sm preview-btn" data-width="mobile">Mobile</button>
-          </div>
-          <button id="btn-preview" class="btn btn-ghost btn-sm">Visualizar</button>
-          <button id="btn-save" class="btn btn-primary btn-sm">Salvar</button>
-          <button id="btn-publish" class="btn btn-success btn-sm">Publicar</button>
-        </div>
-      </header>
-      <div class="editor-body flex">
-        <aside class="editor-sidebar" id="editor-sidebar">
-          <div class="p-3 border-b">
-            <h3 class="text-sm font-medium">Secoes</h3>
-          </div>
-          <div id="sections-list" class="p-3">
-            <p class="text-xs text-muted">Carregando secoes...</p>
-          </div>
-        </aside>
-        <main class="editor-canvas flex-1 p-6 overflow-auto">
-          <div id="editor-preview" class="editor-preview-frame mx-auto">
-            <p class="text-muted text-center py-12">Carregando editor...</p>
-          </div>
-        </main>
-        <aside class="editor-properties" id="editor-properties">
-          <div class="p-3 border-b">
-            <h3 class="text-sm font-medium">Propriedades</h3>
-          </div>
-          <div id="properties-panel" class="p-3">
-            <p class="text-xs text-muted">Selecione uma secao para editar</p>
-          </div>
-        </aside>
-      </div>
-    </div>
-  `;
-
-  // Load project data
-  loadEditorProject(id);
-}
-
-async function loadEditorProject(id: string): Promise<void> {
-  const { loadProject } = await import('./services/storage.js');
-  const project = await loadProject(id);
-  if (!project) {
-    navigate('#/dashboard');
-    return;
-  }
-
-  const nameEl = document.getElementById('editor-project-name');
-  if (nameEl) nameEl.textContent = project.name;
-
-  // Setup toolbar buttons
-  document.getElementById('btn-preview')?.addEventListener('click', () => {
-    navigate(`#/preview/${id}`);
-  });
-
-  document.getElementById('btn-undo')?.addEventListener('click', () => store.undo());
-  document.getElementById('btn-redo')?.addEventListener('click', () => store.redo());
-
-  document.getElementById('btn-save')?.addEventListener('click', async () => {
-    const { saveProject } = await import('./services/storage.js');
-    const current = store.getState().currentProject;
-    if (current) await saveProject(current);
-  });
-
-  document.getElementById('btn-publish')?.addEventListener('click', async () => {
-    const { publishProject } = await import('./services/storage.js');
-    await publishProject(id);
-  });
+  app.innerHTML = '';
+  renderEditorPageComponent(app, id);
 }
 
 function renderPreviewPage(id: string): void {

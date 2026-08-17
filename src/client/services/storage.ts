@@ -123,7 +123,7 @@ export async function createProject(name: string, content?: ProjectContent): Pro
       userId: 'local',
       name,
       slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      content: content || { sections: [] },
+      content: content || { sections: [], sectionOrder: [] },
       published: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
