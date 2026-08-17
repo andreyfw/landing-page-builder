@@ -88,6 +88,8 @@ declare module 'crypto' {
   function createHash(algorithm: string): {
     update(data: string | Buffer): { digest(encoding: string): string };
   };
+  function scryptSync(password: string | Buffer, salt: string | Buffer, keylen: number): Buffer;
+  function timingSafeEqual(a: Buffer, b: Buffer): boolean;
 }
 
 declare module 'url' {

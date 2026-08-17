@@ -203,6 +203,9 @@ function updateFieldValue(sectionId: string, field: string, value: string): void
     topOfferBar: 'topOfferBar',
     hero: 'hero',
     productPreview: 'productPreview',
+    carousel: 'carousel',
+    productMockup: 'productMockup',
+    bonuses: 'bonuses',
     benefits: 'benefits',
     pain: 'pain',
     pricing: 'pricing',
@@ -211,6 +214,7 @@ function updateFieldValue(sectionId: string, field: string, value: string): void
     steps: 'steps',
     faq: 'faq',
     footer: 'footer',
+    upgradeModal: 'upgradeModal',
   };
 
   const key = sectionMap[sectionId];

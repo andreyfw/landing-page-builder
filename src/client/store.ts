@@ -129,16 +129,15 @@ class Store {
   undo(): void {
     if (this.state.historyIndex <= 0 || !this.state.currentProject) return;
 
-    const newIndex = this.state.historyIndex - 1;
-    const entry = this.state.history[newIndex];
+    const entry = this.state.history[this.state.historyIndex];
 
     this.state = {
       ...this.state,
       currentProject: {
         ...this.state.currentProject,
-        content: entry.currentState,
+        content: entry.previousState,
       },
-      historyIndex: newIndex,
+      historyIndex: this.state.historyIndex - 1,
     };
     this.notify();
   }

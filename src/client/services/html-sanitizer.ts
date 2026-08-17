@@ -39,6 +39,11 @@ export function sanitizeHTML(html: string): string {
   // Remove data attributes
   cleaned = cleaned.replace(/\s+data-\w[\w-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 
+  // Sanitize javascript: URLs in href/src attributes
+  cleaned = cleaned.replace(/\b(href|src|action)\s*=\s*(?:"[^"]*javascript:[^"]*"|'[^']*javascript:[^']*')/gi, '$1=""');
+  cleaned = cleaned.replace(/\b(href|src|action)\s*=\s*(?:"[^"]*data:[^"]*"|'[^']*data:[^']*')/gi, '$1=""');
+  cleaned = cleaned.replace(/\b(href|src|action)\s*=\s*(?:"[^"]*vbscript:[^"]*"|'[^']*vbscript:[^']*')/gi, '$1=""');
+
   // Remove all attributes from remaining tags except text content
   // Process headings (h1-h6) - preserve as labeled sections
   const sections: string[] = [];

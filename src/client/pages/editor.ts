@@ -13,12 +13,19 @@ import { exportAsHTML, exportAsJSON, downloadFile } from '../services/exporter.j
 
 let autoSaveTimeout: ReturnType<typeof setTimeout> | null = null;
 let storeSubscription: string | null = null;
+let isSaving = false;
+let keydownHandler: ((e: KeyboardEvent) => void) | null = null;
 
 export function renderEditorPage(container: HTMLElement, projectId: string): void {
   // Cleanup previous subscription
   if (storeSubscription) {
     store.unsubscribe(storeSubscription);
     storeSubscription = null;
+  }
+  // Cleanup previous keyboard shortcut listener
+  if (keydownHandler) {
+    document.removeEventListener('keydown', keydownHandler);
+    keydownHandler = null;
   }
 
   container.innerHTML = `
@@ -117,7 +124,9 @@ async function initEditor(projectId: string): Promise<void> {
 function onStateChange(_state: AppState): void {
   renderAllPanels();
   updateToolbarState();
-  triggerAutoSave();
+  if (!isSaving) {
+    triggerAutoSave();
+  }
 }
 
 function renderAllPanels(): void {
@@ -342,7 +351,12 @@ function escapeHtmlAttr(str: string): string {
 }
 
 function setupKeyboardShortcuts(): void {
-  document.addEventListener('keydown', (e) => {
+  // Remove any existing handler to prevent stacking
+  if (keydownHandler) {
+    document.removeEventListener('keydown', keydownHandler);
+  }
+
+  keydownHandler = (e: KeyboardEvent) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
       e.preventDefault();
       if (e.shiftKey) {
@@ -355,7 +369,9 @@ function setupKeyboardShortcuts(): void {
       e.preventDefault();
       store.redo();
     }
-  });
+  };
+
+  document.addEventListener('keydown', keydownHandler);
 }
 
 function triggerAutoSave(): void {
@@ -373,6 +389,7 @@ function triggerAutoSave(): void {
     const statusElement = document.getElementById('editor-save-status');
     if (statusElement) statusElement.textContent = 'Salvando...';
 
+    isSaving = true;
     try {
       await saveProject(project);
       if (statusElement) statusElement.textContent = 'Salvo \u2713';
@@ -381,6 +398,8 @@ function triggerAutoSave(): void {
       }, 2000);
     } catch {
       if (statusElement) statusElement.textContent = 'Erro ao salvar';
+    } finally {
+      isSaving = false;
     }
   }, 1000);
 }

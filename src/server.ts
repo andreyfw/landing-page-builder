@@ -225,7 +225,7 @@ function servePublishedPage(res: http.ServerResponse, slug: string): void {
     ${templateHtml}
   </div>
   <script>
-    window.__PROJECT_DATA__ = ${JSON.stringify(project.content)};
+    window.__PROJECT_DATA__ = ${JSON.stringify(project.content).replace(/<\//g, '<\\/')};
     ${getPublishedPageJS()}
   </script>
 </body>
@@ -521,6 +521,34 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
+// --- Password hashing ---
+
+function hashPassword(password: string, salt: string): string {
+  const derivedKey = crypto.scryptSync(password, salt, 64);
+  return derivedKey.toString('hex');
+}
+
+function generateSalt(): string {
+  return crypto.randomBytes(16).toString('hex');
+}
+
+function createPasswordHash(password: string): string {
+  const salt = generateSalt();
+  const hash = hashPassword(password, salt);
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password: string, storedHash: string): boolean {
+  const [salt, hash] = storedHash.split(':');
+  if (!salt || !hash) return false;
+  const derivedHash = hashPassword(password, salt);
+  // Use timing-safe comparison to prevent timing attacks
+  const hashBuffer = Buffer.from(hash, 'hex');
+  const derivedBuffer = Buffer.from(derivedHash, 'hex');
+  if (hashBuffer.length !== derivedBuffer.length) return false;
+  return crypto.timingSafeEqual(hashBuffer, derivedBuffer);
+}
+
 // --- Route handlers ---
 
 async function handleAuthLogin(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
@@ -539,21 +567,19 @@ async function handleAuthLogin(req: http.IncomingMessage, res: http.ServerRespon
     return;
   }
 
-  // Mock auth - find or create user
-  let users = getUsers();
-  let user = users.find(u => u.email === email);
+  const users = getUsers();
+  const user = users.find(u => u.email === email);
 
   if (!user) {
-    // Auto-create user for mock auth
-    user = {
-      id: generateId(),
-      email,
-      name: email.split('@')[0],
-      password,
-      createdAt: new Date().toISOString(),
-    };
-    users.push(user);
-    saveUsers(users);
+    sendError(res, 401, 'Invalid email or password');
+    return;
+  }
+
+  // Verify password
+  const passwordValid = verifyPassword(password, user.password);
+  if (!passwordValid) {
+    sendError(res, 401, 'Invalid email or password');
+    return;
   }
 
   // Generate token
@@ -593,11 +619,13 @@ async function handleAuthRegister(req: http.IncomingMessage, res: http.ServerRes
     return;
   }
 
+  const hashedPassword = createPasswordHash(password);
+
   const user: StoredUser = {
     id: generateId(),
     email,
     name: name || email.split('@')[0],
-    password,
+    password: hashedPassword,
     createdAt: new Date().toISOString(),
   };
   users.push(user);
