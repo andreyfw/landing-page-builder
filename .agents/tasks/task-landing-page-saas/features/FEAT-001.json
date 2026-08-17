@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Project scaffolding, build system, Node.js server, SPA shell, router, and CSS framework. This creates the entire foundational architecture including the HTTP server that serves the SPA and handles API routes for data persistence, the client-side router for navigation, the state management system, the base HTML shell, and all CSS styles (since no CDN is available, all styles must be self-contained).",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create tsconfig.json with strict mode, ES2022 target, module NodeNext for server files, and a separate client tsconfig that outputs ES modules for the browser",
     "Create public/index.html as the SPA shell - includes a mount point div, loads compiled JS as ES module, includes all CSS inline or via link to public/styles.css",
@@ -31,5 +31,5 @@
     "Run 'curl -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"test@test.com\\\",\\\"password\\\":\\\"123\\\"}\"' and confirm a token is returned"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "1. No @types/node available - created src/node.d.ts with minimal Node.js type declarations for http, fs, path, crypto modules. 2. Client output path: since rootDir is src/ and outDir is dist/client/, client files compile to dist/client/client/ (preserving the src/client/ subfolder structure). The HTML loads from /client/client/app.js. 3. Server static file handler correctly resolves /client/* paths by stripping the /client/ prefix and serving from dist/client/ directory. 4. TypeScript v7.0.2 works fine with types:[] in both tsconfigs (avoids looking for @types packages). 5. Mock auth auto-creates users on first login - any email/password works."
 }
