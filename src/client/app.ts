@@ -12,6 +12,7 @@ import { renderNewProjectPage } from './pages/new-project.js';
 import { renderAiGeneratePage as renderAiGeneratePageComponent } from './pages/ai-generate.js';
 import { renderAiReviewPage as renderAiReviewPageComponent } from './pages/ai-review.js';
 import { renderEditorPage as renderEditorPageComponent } from './pages/editor.js';
+import { renderPreviewPage as renderPreviewPageComponent } from './pages/preview.js';
 
 // --- Route definitions ---
 
@@ -173,24 +174,8 @@ function renderEditorPage(id: string): void {
 
 function renderPreviewPage(id: string): void {
   const app = getApp();
-  app.innerHTML = `
-    <div class="page-preview">
-      <header class="flex items-center justify-between p-4 border-b">
-        <a href="#/editor/${escapeHtml(id)}" class="btn btn-ghost btn-sm">&larr; Voltar ao Editor</a>
-        <h2 class="font-medium">Visualizacao</h2>
-        <div class="flex gap-2">
-          <button class="btn btn-ghost btn-sm preview-btn" data-width="desktop">Desktop</button>
-          <button class="btn btn-ghost btn-sm preview-btn" data-width="tablet">Tablet</button>
-          <button class="btn btn-ghost btn-sm preview-btn" data-width="mobile">Mobile</button>
-        </div>
-      </header>
-      <main class="preview-container p-6 flex-center">
-        <div id="preview-frame" class="preview-frame-desktop">
-          <p class="text-muted text-center py-12">Visualizacao do projeto ${escapeHtml(id)}</p>
-        </div>
-      </main>
-    </div>
-  `;
+  app.innerHTML = '';
+  renderPreviewPageComponent(app, id);
 }
 
 function renderPublishedPage(slug: string): void {

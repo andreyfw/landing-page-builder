@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "feat",
   "description": "Publishing system, preview mode, page export, page completeness checklist, and final polish. Implements: publishing a page to a shareable URL (/p/:slug), full-screen preview mode, HTML/ZIP/JSON export, the progress checklist showing completion percentage, and the link/CTA action system.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create src/client/pages/preview.ts - full-screen preview page (no editor panels). Shows the landing page at selected mobile width. Top toolbar with: width selector, 'Abrir em nova aba' button, 'Voltar ao editor' button. The preview renders the exact same template components but without edit overlays/hover effects.",
     "Create src/client/pages/published.ts - the published landing page renderer. This is a completely standalone page (no editor UI, no admin scripts). Renders the landing page template from project data. Optimized for performance: lazy loading images, minimal JS (only carousel interaction, FAQ accordion, modal trigger, smooth scroll for anchor CTAs). Mobile-first responsive. Served at /p/:slug route by the server.",

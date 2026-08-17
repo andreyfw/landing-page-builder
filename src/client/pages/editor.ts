@@ -7,7 +7,9 @@ import type { AppState } from '../../shared/types.js';
 import { renderSectionTree, getDefaultSectionOrder } from '../components/section-tree.js';
 import { renderMobilePreview } from '../components/mobile-preview.js';
 import { renderPropertiesPanel } from '../components/properties-panel.js';
-import { loadProject, saveProject } from '../services/storage.js';
+import { loadProject, saveProject, publishProject as publishProjectService } from '../services/storage.js';
+import { renderChecklist } from '../components/editors/checklist.js';
+import { exportAsHTML, exportAsJSON, downloadFile } from '../services/exporter.js';
 
 let autoSaveTimeout: ReturnType<typeof setTimeout> | null = null;
 let storeSubscription: string | null = null;
@@ -39,6 +41,8 @@ export function renderEditorPage(container: HTMLElement, projectId: string): voi
           </div>
         </div>
         <div class="editor-toolbar-right">
+          <button class="editor-tool-btn" id="btn-checklist" title="Checklist">Checklist</button>
+          <button class="editor-tool-btn" id="btn-export" title="Exportar">Exportar</button>
           <button class="editor-tool-btn" id="btn-preview" title="Visualizar">Preview</button>
           <button class="editor-tool-btn editor-tool-btn--primary" id="btn-publish">Publicar</button>
         </div>
@@ -149,11 +153,19 @@ function setupToolbarEvents(projectId: string): void {
     window.location.hash = `#/preview/${projectId}`;
   });
 
+  // Checklist
+  document.getElementById('btn-checklist')?.addEventListener('click', () => {
+    showChecklistModal();
+  });
+
+  // Export
+  document.getElementById('btn-export')?.addEventListener('click', () => {
+    showExportModal();
+  });
+
   // Publish
-  document.getElementById('btn-publish')?.addEventListener('click', async () => {
-    const { publishProject } = await import('../services/storage.js');
-    await publishProject(projectId);
-    store.showNotification('Pagina publicada com sucesso!');
+  document.getElementById('btn-publish')?.addEventListener('click', () => {
+    showPublishDialog(projectId);
   });
 
   // Width selector
@@ -165,6 +177,168 @@ function setupToolbarEvents(projectId: string): void {
       btn.classList.add('active');
     });
   });
+}
+
+function showChecklistModal(): void {
+  const existing = document.getElementById('checklist-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'checklist-modal';
+  modal.className = 'editor-modal-overlay';
+  modal.innerHTML = `
+    <div class="editor-modal-backdrop"></div>
+    <div class="editor-modal-content editor-modal-sm">
+      <div class="editor-modal-header">
+        <h3>Checklist da Pagina</h3>
+        <button class="editor-modal-close">&times;</button>
+      </div>
+      <div class="editor-modal-body" id="checklist-content"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const checklistContent = modal.querySelector('#checklist-content') as HTMLElement;
+  if (checklistContent) {
+    renderChecklist(checklistContent);
+  }
+
+  modal.querySelector('.editor-modal-close')?.addEventListener('click', () => modal.remove());
+  modal.querySelector('.editor-modal-backdrop')?.addEventListener('click', () => modal.remove());
+}
+
+function showExportModal(): void {
+  const existing = document.getElementById('export-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'export-modal';
+  modal.className = 'editor-modal-overlay';
+  modal.innerHTML = `
+    <div class="editor-modal-backdrop"></div>
+    <div class="editor-modal-content editor-modal-sm">
+      <div class="editor-modal-header">
+        <h3>Exportar Projeto</h3>
+        <button class="editor-modal-close">&times;</button>
+      </div>
+      <div class="editor-modal-body">
+        <p class="text-muted text-sm" style="margin-bottom:16px;">Escolha o formato de exportacao:</p>
+        <button class="btn btn-primary" id="export-html" style="width:100%;margin-bottom:8px;">Exportar HTML</button>
+        <button class="btn btn-secondary" id="export-json" style="width:100%;">Exportar JSON</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  modal.querySelector('.editor-modal-close')?.addEventListener('click', () => modal.remove());
+  modal.querySelector('.editor-modal-backdrop')?.addEventListener('click', () => modal.remove());
+
+  modal.querySelector('#export-html')?.addEventListener('click', () => {
+    const project = store.getState().currentProject;
+    if (project) {
+      const html = exportAsHTML(project);
+      downloadFile(html, `${project.slug || project.name}.html`, 'text/html');
+      store.showNotification('HTML exportado com sucesso!');
+    }
+    modal.remove();
+  });
+
+  modal.querySelector('#export-json')?.addEventListener('click', () => {
+    const project = store.getState().currentProject;
+    if (project) {
+      const json = exportAsJSON(project);
+      downloadFile(json, `${project.slug || project.name}.json`, 'application/json');
+      store.showNotification('JSON exportado com sucesso!');
+    }
+    modal.remove();
+  });
+}
+
+function showPublishDialog(projectId: string): void {
+  const existing = document.getElementById('publish-modal');
+  if (existing) existing.remove();
+
+  const project = store.getState().currentProject;
+  if (!project) return;
+
+  const currentSlug = project.slug || slugify(project.name);
+  const baseUrl = window.location.origin;
+
+  const modal = document.createElement('div');
+  modal.id = 'publish-modal';
+  modal.className = 'editor-modal-overlay';
+  modal.innerHTML = `
+    <div class="editor-modal-backdrop"></div>
+    <div class="editor-modal-content editor-modal-sm">
+      <div class="editor-modal-header">
+        <h3>Publicar Pagina</h3>
+        <button class="editor-modal-close">&times;</button>
+      </div>
+      <div class="editor-modal-body">
+        <label class="form-label" style="margin-bottom:4px;">Slug da URL:</label>
+        <input type="text" class="form-input" id="publish-slug" value="${escapeHtmlAttr(currentSlug)}" style="margin-bottom:8px;">
+        <p class="text-muted text-sm" id="publish-url-preview" style="margin-bottom:16px;">${escapeHtmlAttr(baseUrl)}/p/${escapeHtmlAttr(currentSlug)}</p>
+        <button class="btn btn-primary" id="publish-confirm" style="width:100%;">Confirmar publicacao</button>
+        <p class="text-muted text-sm" id="publish-status" style="margin-top:8px;text-align:center;"></p>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const slugInput = modal.querySelector('#publish-slug') as HTMLInputElement;
+  const urlPreview = modal.querySelector('#publish-url-preview') as HTMLElement;
+  const statusEl = modal.querySelector('#publish-status') as HTMLElement;
+
+  slugInput?.addEventListener('input', () => {
+    const slug = slugInput.value.trim();
+    urlPreview.textContent = `${baseUrl}/p/${slug}`;
+  });
+
+  modal.querySelector('.editor-modal-close')?.addEventListener('click', () => modal.remove());
+  modal.querySelector('.editor-modal-backdrop')?.addEventListener('click', () => modal.remove());
+
+  modal.querySelector('#publish-confirm')?.addEventListener('click', async () => {
+    const newSlug = slugInput.value.trim();
+    if (!newSlug) {
+      statusEl.textContent = 'Slug nao pode ser vazio.';
+      return;
+    }
+
+    statusEl.textContent = 'Publicando...';
+
+    // Update slug if different
+    if (newSlug !== project.slug) {
+      const updatedProject = { ...project, slug: newSlug };
+      store.setCurrentProject(updatedProject);
+      await saveProject(updatedProject);
+    }
+
+    const result = await publishProjectService(projectId);
+    if (result) {
+      const publishedUrl = `${baseUrl}/p/${newSlug}`;
+      statusEl.innerHTML = `<span style="color:#22c55e;">Pagina publicada!</span><br><a href="${publishedUrl}" target="_blank" style="color:#3b82f6;">${publishedUrl}</a>`;
+      store.showNotification('Pagina publicada com sucesso!');
+    } else {
+      statusEl.textContent = 'Erro ao publicar. Tente novamente.';
+    }
+  });
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function escapeHtmlAttr(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 function setupKeyboardShortcuts(): void {
