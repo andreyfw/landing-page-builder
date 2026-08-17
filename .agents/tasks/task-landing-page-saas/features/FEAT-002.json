@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Authentication UI (login, register, password recovery), Dashboard with project management (list, create, duplicate, delete), and New Project creation flow with manual/AI options. This implements the first screens the user interacts with after opening the app.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create src/client/pages/login.ts - Login page component with email/password form, 'Entrar' button, link to register, link to forgot password. On submit calls auth service, on success navigates to #/dashboard. Show error messages on failure. Clean, centered card layout.",
     "Create src/client/pages/register.ts - Registration page with name, email, password fields. On submit calls auth.register(), navigates to dashboard. Link back to login.",

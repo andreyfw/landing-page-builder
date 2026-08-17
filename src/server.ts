@@ -495,8 +495,8 @@ async function handleDuplicateProject(req: http.IncomingMessage, res: http.Serve
   const newProject: StoredProject = {
     ...JSON.parse(JSON.stringify(source)),
     id: generateId(),
-    name: source.name + ' (Copy)',
-    slug: source.slug + '-copy-' + generateId().slice(0, 8),
+    name: source.name + ' - Copia',
+    slug: source.slug + '-copia-' + generateId().slice(0, 8),
     published: false,
     publishedAt: undefined,
     createdAt: new Date().toISOString(),
