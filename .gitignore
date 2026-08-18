@@ -7,3 +7,4 @@ node_modules/
 src/**/*.js
 tests/*.js
 .env
+landing-page-builder.tar.gz
